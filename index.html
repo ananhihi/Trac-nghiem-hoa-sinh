@@ -107,6 +107,14 @@ button{cursor:pointer}
 .hint .tc{display:none}@media (pointer:coarse){.hint .tc{display:inline}.hint .kb{display:none}}
 .hint{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
 .result{border-radius:14px;padding:16px;margin-bottom:16px;background:linear-gradient(90deg,color-mix(in srgb,#2ec4a6 18%,var(--card)),color-mix(in srgb,#ffb23f 18%,var(--card)));border:1px solid var(--line)}
+.hist{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+.hist h3{margin:0}.hist .hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.hist .hh span{font-size:14px;opacity:.75}
+.hist td,.hist th{padding-left:6px;padding-right:6px}@media(max-width:480px){.hist .hc{display:none}.hist td,.hist th{padding:6px 4px}}
+.hist .muted{opacity:.7;margin:6px 0 0}
+.hwrap{overflow-x:auto}.hist table{border-collapse:collapse;width:100%;font-size:14px}
+.hist td,.hist th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.hist th{font-weight:600;opacity:.7;font-size:13px}.hist td:last-child{text-align:right}.hist .btn{min-height:32px;padding:0 12px;font-size:13px}
+.sc{display:inline-block;min-width:42px;text-align:center;border-radius:8px;padding:2px 8px;color:#fff}.sc.g{background:#1f9d7a}.sc.m{background:#d98a00}.sc.l{background:#e5484d}
 .result h3{margin:0 0 4px;font-size:22px}
 .result table{border-collapse:collapse;font-size:14px;margin-top:8px;width:100%;max-width:480px}
 .result td,.result th{padding:3px 8px;text-align:left;border-bottom:1px solid var(--line)}
@@ -278,14 +286,14 @@ function intro(){
 <label class="mix"><input type="checkbox" id="mixch"${st.mix!==false?" checked":""}> Đảo lẫn thứ tự câu giữa các chương</label>
 <label class="mix">Thời gian: <select id="minsel">${TIMES.map(t=>`<option value="${t}"${t===exMin()?" selected":""}>${t?t+" phút":"Không giới hạn"}</option>`).join("")}</select></label>
 <p>Đáp án chỉ hiện sau khi bấm <b>Nộp bài</b>.</p>
-<button class="btn hot" id="startex" style="min-height:46px;padding:0 22px;font-size:16px">Bắt đầu làm bài</button></div>`;
+<button class="btn hot" id="startex" style="min-height:46px;padding:0 22px;font-size:16px">Bắt đầu làm bài</button></div>${history()}`;
 }
 function result(){
   const x=X(),qs=list();let ok=0;const per={};
   qs.forEach(q=>{per[q.ch]=per[q.ch]||[0,0];per[q.ch][1]++;if(x.sel[q.id]===q.a){ok++;per[q.ch][0]++}});
   const sc=(ok/qs.length*10).toFixed(1).replace(".",",");
   return `<div class="result"><h3>Đúng ${ok}/${qs.length} câu · ${sc} điểm</h3>
-<div>Bấm "Câu sai" ở thanh trên để xem lại những câu chưa đúng.</div>
+<div>Bấm "Câu sai" ở thanh trên để xem lại những câu chưa đúng. Bấm <b>Đề mới</b> để chọn lại thời gian, cách xếp câu và xem lịch sử các đề đã làm.</div>
 <table><tr><th>Chương</th><th>Đúng</th></tr>${ORDER.filter(c=>per[c]).map(c=>`<tr><td>${SHORT[c]}</td><td>${per[c][0]}/${per[c][1]}</td></tr>`).join("")}</table></div>`;
 }
 function drawMain(){
@@ -329,10 +337,30 @@ function toMain(){ // đưa đầu câu hỏi ra ngay dưới thanh công cụ, 
   const t=$("main").getBoundingClientRect().top;if(t>=off+4&&t<innerHeight*0.5)return;
   window.scrollTo({top:Math.max(0,t+window.scrollY-off-10)})}
 function move(d){const n=shown().length;if(!n)return;pos=Math.max(0,Math.min(n-1,pos+d));drawMain();toMain()}
+function finish(x){
+  x.done=true;x.end=Date.now();
+  let ok=0;const per={};
+  x.ids.forEach(id=>{const q=qOf(id);if(!q)return;per[q.ch]=per[q.ch]||[0,0];per[q.ch][1]++;if(x.sel[id]===q.a){ok++;per[q.ch][0]++}});
+  st.hist=st.hist||[];
+  st.hist.unshift({t:x.end,b:st.bank,ok,n:x.ids.length,dur:x.end-x.start,min:x.min===undefined?EXAM_MIN:x.min,per,ids:x.ids,sel:x.sel});
+  if(st.hist.length>60)st.hist.length=60;
+}
+const fmtDur=ms=>{const m=Math.round(ms/60000);if(m<1)return "<1 phút";return m<60?m+" phút":Math.floor(m/60)+" giờ "+(m%60)+" phút"};
+const fmtDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return `${z(d.getDate())}/${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+function history(){
+  const h=(st.hist||[]).map((e,i)=>({e,i})).filter(o=>o.e.b===st.bank);
+  if(!h.length)return `<div class="hist"><h3>Lịch sử làm đề</h3><p class="muted">Chưa có đề nào được nộp.</p></div>`;
+  const best=Math.max(...h.map(o=>o.e.ok/o.e.n)),avg=h.reduce((a,o)=>a+o.e.ok/o.e.n,0)/h.length;
+  const sc=v=>(v*10).toFixed(1).replace(".",",");
+  return `<div class="hist"><div class="hh"><h3>Lịch sử làm đề</h3><span>${h.length} đề · TB ${sc(avg)} · cao nhất ${sc(best)}</span></div>
+<div class="hwrap"><table><tr><th>Lúc nộp</th><th>Điểm</th><th class="hc">Đúng</th><th>Làm trong</th><th></th></tr>${h.map(({e,i})=>{const v=e.ok/e.n;
+return `<tr><td>${fmtDate(e.t)}</td><td><b class="sc ${v>=.8?"g":v>=.5?"m":"l"}">${sc(v)}</b></td><td class="hc">${e.ok}/${e.n}</td><td>${fmtDur(e.dur)}${e.min?` / ${e.min}′`:""}</td><td><button class="btn" data-hv="${i}">Xem lại</button></td></tr>`}).join("")}</table></div>
+<button class="btn" id="clrhist" style="margin-top:10px">Xóa lịch sử</button></div>`;
+}
 function submit(){
   const x=X();if(!x||x.done)return;const left=x.ids.filter(id=>x.sel[id]===undefined).length;
   if(left&&!confirmBox(`Còn ${left} câu chưa làm. Nộp bài luôn nha?`))return;
-  x.done=true;x.end=Date.now();filt="all";pos=0;save();render();window.scrollTo(0,0);
+  finish(x);filt="all";pos=0;save();render();window.scrollTo(0,0);
 }
 function confirmBox(msg){return window.confirm(msg)}
 let tmr=null;
@@ -341,7 +369,7 @@ function tick(){
   const mn=x.min===undefined?EXAM_MIN:x.min;
   if(!mn){const f0=()=>{const e=Math.floor((Date.now()-x.start)/1000);el.textContent=`${String(Math.floor(e/60)).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`};f0();tmr=setInterval(f0,1000);return}
   const f=()=>{const left=x.start+mn*60000-Date.now();
-    if(left<=0){el.textContent="Hết giờ";x.done=true;x.end=Date.now();save();render();return}
+    if(left<=0){el.textContent="Hết giờ";finish(x);save();render();return}
     const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);el.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;el.classList.toggle("low",left<5*60000)};
   f();tmr=setInterval(f,1000);
 }
@@ -356,13 +384,16 @@ document.addEventListener("click",e=>{
   if(d.f){filt=d.f;pos=0;render(true);return}
   if(d.id&&d.p!==undefined){choose(d.id,+d.p);return}
   if(d.fl){flag(d.fl);return}
+  if(d.hv!==undefined){const e=(st.hist||[])[+d.hv];if(!e)return;st.ex[st.bank]={ids:e.ids.slice(),sel:{...e.sel},fl:{},start:e.t-e.dur,end:e.t,done:true,min:e.min,past:1};save();filt="all";pos=0;render();window.scrollTo(0,0);return}
   if(d.peek){peek(d.peek);return}
   if(d.hide){hide(d.hide);return}
   if(d.go!==undefined){closeSide();if(st.view==="one"){pos=+d.go;drawMain();toMain()}else{const c=$("c"+d.n);c&&c.scrollIntoView({behavior:"smooth",block:"start"})}return}
   switch(t.id){
     case"prev":move(-1);break;case"next":move(1);break;
     case"reset":if(confirmBox("Xóa hết lựa chọn của chương này để làm lại?")){const p=P();for(const q of list()){delete p.sel[q.id];delete p.rev[q.id];delete p.hid[q.id]}save();pos=0;render()}break;
-    case"startex":case"newex":newExam();filt="all";render();window.scrollTo(0,0);break;
+    case"startex":newExam();filt="all";render();window.scrollTo(0,0);break;
+    case"newex":delete st.ex[st.bank];save();filt="all";pos=0;render();window.scrollTo(0,0);break;
+    case"clrhist":if(confirmBox("Xóa toàn bộ lịch sử làm đề của bộ câu hỏi này?")){st.hist=(st.hist||[]).filter(e=>e.b!==st.bank);save();render(true)}break;
     case"submit":case"submit2":submit();break;
     case"openside":$("side").classList.add("show");$("sbg").classList.add("show");break;
   }
