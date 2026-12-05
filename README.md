@@ -12,7 +12,7 @@ Mở `index.html` bằng trình duyệt (hoặc trang GitHub Pages).
 - **Từng câu** hoặc **Cả danh sách**; bảng số câu bên phải (trên điện thoại: nút "Danh sách câu") để nhảy nhanh, xanh là đúng, đỏ là sai.
 - Bật "Hiện đáp án ngay khi chọn" để xem giải thích ngay, hoặc tắt đi rồi bấm "Xem đáp án" khi cần.
 - Lọc: Chưa làm, Câu sai, ★ Đánh dấu; ô tìm kiếm trong chương.
-- **Thi thử 90 câu**: bốc ngẫu nhiên đúng tỉ lệ đề, đếm ngược 45 phút, nộp bài xong mới hiện đáp án và điểm từng chương.
+- **Thi thử 90 câu**: bốc ngẫu nhiên đúng tỉ lệ đề (có thể đảo lẫn thứ tự câu giữa các chương), tự chọn thời gian (15–90 phút hoặc không giới hạn), nộp bài xong mới hiện đáp án và điểm từng chương.
 - Phím tắt (chế độ từng câu): 1–4 hoặc A–D chọn đáp án, ← → chuyển câu, Enter xem đáp án, F đánh dấu.
 
 Dữ liệu câu hỏi nằm trong `data/de-truong.js` và `data/van-dung.js`.

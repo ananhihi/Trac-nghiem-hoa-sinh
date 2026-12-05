@@ -111,6 +111,9 @@ button{cursor:pointer}
 .intro{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px}
 .intro h3{margin:0 0 6px}
 .intro ul{margin:6px 0 12px;padding-left:20px}
+.intro .mix{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:40px}
+.intro .mix select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;min-height:38px}
+.intro .mix input{width:20px;height:20px;accent-color:var(--acc,#2563eb)}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 .note{font-size:13px;color:var(--mute);max-width:1180px;margin:0 auto;padding:0 max(3vw,14px) 30px}
 .fab{display:none}
@@ -183,12 +186,15 @@ const X=()=>st.ex[st.bank];
 const isEx=()=>cur==="exam";
 const qOf=id=>{const[c,i]=id.split(":");return B().by[c]&&B().by[c].qs[+i]};
 
+const TIMES=[15,30,45,60,90,0];
+const exMin=()=>st.min===undefined?EXAM_MIN:st.min;
 function newExam(){
   const ids=[];
   for(const c of ORDER){const ch=B().by[c];if(!ch)continue;const a=ch.qs.map(q=>q.id);
     for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}
     ids.push(...a.slice(0,BLUE[c]))}
-  st.ex[st.bank]={ids,sel:{},fl:{},start:Date.now(),done:false};save();pos=0;
+  if(st.mix!==false)for(let j=ids.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[ids[j],ids[r]]=[ids[r],ids[j]]}
+  st.ex[st.bank]={ids,sel:{},fl:{},start:Date.now(),done:false,min:exMin()};save();pos=0;
 }
 function list(){
   if(isEx()){const x=X();return x?x.ids.map(qOf).filter(Boolean):[]}
@@ -266,7 +272,9 @@ function intro(){
   return `<div class="intro"><h3>Thi thử 90 câu – ${B().name}</h3>
 <p>Đề bốc ngẫu nhiên từ ${tot} câu, đúng cấu trúc đề trường:</p>
 <ul>${ORDER.map(c=>`<li>${SHORT[c]}: ${BLUE[c]} câu</li>`).join("")}</ul>
-<p>Thời gian ${EXAM_MIN} phút. Đáp án chỉ hiện sau khi em bấm <b>Nộp bài</b>.</p>
+<label class="mix"><input type="checkbox" id="mixch"${st.mix!==false?" checked":""}> Đảo lẫn thứ tự câu giữa các chương</label>
+<label class="mix">Thời gian: <select id="minsel">${TIMES.map(t=>`<option value="${t}"${t===exMin()?" selected":""}>${t?t+" phút":"Không giới hạn"}</option>`).join("")}</select></label>
+<p>Đáp án chỉ hiện sau khi em bấm <b>Nộp bài</b>.</p>
 <button class="btn hot" id="startex" style="min-height:46px;padding:0 22px;font-size:16px">Bắt đầu làm bài</button></div>`;
 }
 function result(){
@@ -313,7 +321,10 @@ function choose(id,p){
 function flag(id){const o=isEx()?X().fl:P().fl;if(o[id])delete o[id];else o[id]=1;save();soft()}
 function peek(id){const p=P();p.rev[id]=1;delete p.hid[id];save();soft()}
 function hide(id){const p=P();delete p.rev[id];p.hid[id]=1;save();soft()}
-function toMain(){const y=$("main").getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y)})}
+function toMain(){ // đưa đầu câu hỏi ra ngay dưới thanh công cụ, không để bị che
+  const bar=document.querySelector(".bar"),off=bar&&getComputedStyle(bar).position==="sticky"?bar.offsetHeight:0;
+  const t=$("main").getBoundingClientRect().top;if(t>=off+4&&t<innerHeight*0.5)return;
+  window.scrollTo({top:Math.max(0,t+window.scrollY-off-10)})}
 function move(d){const n=shown().length;if(!n)return;pos=Math.max(0,Math.min(n-1,pos+d));drawMain();toMain()}
 function submit(){
   const x=X();if(!x||x.done)return;const left=x.ids.filter(id=>x.sel[id]===undefined).length;
@@ -324,7 +335,9 @@ function confirmBox(msg){return window.confirm(msg)}
 let tmr=null;
 function tick(){
   clearInterval(tmr);const el=$("timer"),x=X();if(!el||!x||x.done)return;
-  const f=()=>{const left=x.start+EXAM_MIN*60000-Date.now();
+  const mn=x.min===undefined?EXAM_MIN:x.min;
+  if(!mn){const f0=()=>{const e=Math.floor((Date.now()-x.start)/1000);el.textContent=`${String(Math.floor(e/60)).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`};f0();tmr=setInterval(f0,1000);return}
+  const f=()=>{const left=x.start+mn*60000-Date.now();
     if(left<=0){el.textContent="Hết giờ";x.done=true;x.end=Date.now();save();render();return}
     const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);el.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;el.classList.toggle("low",left<5*60000)};
   f();tmr=setInterval(f,1000);
@@ -352,7 +365,7 @@ document.addEventListener("click",e=>{
   }
 });
 $("sbg").addEventListener("click",closeSide);
-document.addEventListener("change",e=>{if(e.target.id==="inst"){st.instant=e.target.checked;save();soft()}});
+document.addEventListener("change",e=>{if(e.target.id==="inst"){st.instant=e.target.checked;save();soft()}if(e.target.id==="mixch"){st.mix=e.target.checked;save()}if(e.target.id==="minsel"){st.min=+e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.id==="q"){qtext=e.target.value;pos=0;drawMain();stats()}});
 document.addEventListener("keydown",e=>{
   if(e.target.matches("input")||e.ctrlKey||e.metaKey||e.altKey||st.view!=="one")return;
