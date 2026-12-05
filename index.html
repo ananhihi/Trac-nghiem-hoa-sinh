@@ -127,6 +127,11 @@ button{cursor:pointer}
 .intro ul{margin:6px 0 12px;padding-left:20px}
 .intro .mix{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:40px}
 .intro .mix select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;min-height:38px}
+.tsel{margin:6px 0 10px}.tsel>span{display:block;font-weight:600;margin-bottom:6px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchips button{min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.tchips button:hover{border-color:var(--c)}
+.tchips button[aria-checked=true]{background:var(--c);border-color:var(--c);color:#fff}
 .intro .mix input{width:20px;height:20px;accent-color:var(--acc,#2563eb)}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 .note{font-size:13px;color:var(--mute);max-width:1180px;margin:0 auto;padding:0 max(3vw,14px) 30px}
@@ -287,7 +292,7 @@ function intro(){
 <p>Đề bốc ngẫu nhiên từ ${tot} câu, đúng cấu trúc đề trường:</p>
 <ul>${ORDER.map(c=>`<li>${SHORT[c]}: ${BLUE[c]} câu</li>`).join("")}</ul>
 <label class="mix"><input type="checkbox" id="mixch"${st.mix!==false?" checked":""}> Đảo lẫn thứ tự câu giữa các chương</label>
-<label class="mix">Thời gian: <select id="minsel">${TIMES.map(t=>`<option value="${t}"${t===exMin()?" selected":""}>${t?t+" phút":"Không giới hạn"}</option>`).join("")}</select></label>
+<div class="tsel"><span>Thời gian</span><div class="tchips" role="radiogroup">${TIMES.map(t=>`<button role="radio" data-min="${t}" aria-checked="${t===exMin()}">${t?t+" phút":"Không giới hạn"}</button>`).join("")}</div></div>
 <p>Đáp án chỉ hiện sau khi bấm <b>Nộp bài</b>.</p>
 <button class="btn hot" id="startex" style="min-height:46px;padding:0 22px;font-size:16px">Bắt đầu làm bài</button></div>${history()}`;
 }
@@ -396,6 +401,7 @@ document.addEventListener("click",e=>{
   if(d.f){filt=d.f;pos=0;render(true);return}
   if(d.id&&d.p!==undefined){choose(d.id,+d.p);return}
   if(d.fl){flag(d.fl);return}
+  if(d.min!==undefined){st.min=+d.min;save();document.querySelectorAll(".tchips button").forEach(b=>b.setAttribute("aria-checked",b===t));return}
   if(d.hv!==undefined){const e=(st.hist||[])[+d.hv];if(!e)return;st.ex[st.bank]={ids:e.ids.slice(),sel:{...e.sel},fl:{},start:e.t-e.dur,end:e.t,done:true,min:e.min,past:1};save();filt="all";pos=0;render();window.scrollTo(0,0);return}
   if(d.peek){peek(d.peek);return}
   if(d.hide){hide(d.hide);return}
