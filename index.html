@@ -30,6 +30,24 @@ button{cursor:pointer}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .top h1{font-weight:800;font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;letter-spacing:-.02em}
 .top h1 em{font-style:normal;background:linear-gradient(90deg,#ff8a6b,#ffc94a,#5fe0c8,#8fb0ff,#d9a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{display:flex;align-items:center;gap:8px}
+.ib{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;flex:none}
+.ib:hover{background:rgba(255,255,255,.22)}
+.dlg .box.wide{max-width:560px;max-height:min(86vh,760px);overflow:auto;padding:0}
+.pan-h{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.pan-h h3{margin:0;font-size:19px}.pan-h .x{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:inherit;font-size:20px;cursor:pointer}
+.pan-b{padding:8px 20px 20px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}.srow b{display:block;font-size:15px}.srow small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg2 button{border:0;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;padding:0 12px;min-height:38px;cursor:pointer}
+.seg2 button+button{border-left:1px solid var(--line)}.seg2 button[aria-pressed=true]{background:var(--c);color:#fff}
+.sw{position:relative;width:48px;height:28px;flex:none;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:999px;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw:checked{background:var(--c)}.sw:checked::after{transform:translateX(20px)}
+.help h4{margin:16px 0 6px;font-size:15px;color:var(--c)}.help p,.help li{font-size:14.5px;line-height:1.55}.help ul{margin:4px 0;padding-left:20px}.help p{margin:4px 0}
+.help kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:600 12px/1.6 inherit;background:var(--soft)}
+@media(max-width:480px){.srow.sg{flex-wrap:wrap}.pan-b{padding:4px 16px 16px}}
 .pill{display:inline-flex;background:rgba(255,255,255,.1);border-radius:12px;padding:3px;gap:3px}
 .pill button{border:0;background:transparent;color:#e4dcff;border-radius:9px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px;line-height:1.15;text-align:left}
 .pill button small{display:block;font-weight:500;font-size:12px;opacity:.8}
@@ -84,9 +102,9 @@ button{cursor:pointer}
 .chip{border-radius:999px;padding:1px 9px;background:color-mix(in srgb,var(--qc,var(--c)) 13%,transparent)}
 .flag{margin-left:auto;border:0;background:transparent;font-size:13px;color:var(--mute);padding:4px 8px;border-radius:8px;min-height:32px}
 .flag[aria-pressed=true]{color:#9a6400;background:color-mix(in srgb,var(--star) 20%,transparent);font-weight:600}
-.qt{margin:0 0 10px;font-weight:500}
+.qt{margin:0 0 10px;font-weight:500;font-size:var(--fq,16px)}
 .opts{display:grid;gap:7px}
-.opt{--k:var(--kA);display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font-size:15px;line-height:1.45;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.opt{--k:var(--kA);display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font-size:var(--fo,15px);line-height:1.45;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
 .opt:nth-child(2){--k:var(--kB)}.opt:nth-child(3){--k:var(--kC)}.opt:nth-child(4){--k:var(--kD)}.opt:nth-child(5){--k:var(--kE)}
 .opt:hover{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,transparent)}
 .opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k)}
@@ -96,7 +114,7 @@ button{cursor:pointer}
 .rev .opt.right .k{background:var(--ok);color:#fff}
 .rev .opt.wrong{border-color:var(--bad);background:var(--bad2);box-shadow:none}
 .rev .opt.wrong .k{background:var(--bad);color:#fff}
-.exp{margin-top:10px;border-radius:10px;padding:10px 12px;background:var(--soft);font-size:15px}
+.exp{margin-top:10px;border-radius:10px;padding:10px 12px;background:var(--soft);font-size:var(--fo,15px)}
 .exp .v{font-weight:700;margin-right:6px}
 .exp .v.ok{color:var(--ok)}.exp .v.no{color:var(--bad)}
 .exp b.d{color:var(--ok)}.exp b.s{color:var(--bad)}
@@ -155,7 +173,9 @@ button{cursor:pointer}
 <body>
 <header class="top">
  <div class="hrow">
-  <h1>Trắc nghiệm <em>Hóa sinh</em></h1>
+  <div class="hl"><h1>Trắc nghiệm <em>Hóa sinh</em></h1>
+   <button class="ib" id="help" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.2" r="1.5" fill="currentColor"/></svg></button>
+   <button class="ib" id="gear" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.8 1.7 1l.4 2.7c0 .2.3.4.5.4h4c.2 0 .5-.2.5-.4l.4-2.7c.6-.2 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   <div class="pill" role="group" aria-label="Chọn bộ câu hỏi" id="banks"></div>
  </div>
  <nav class="tabs" id="tabs" aria-label="Chương"></nav>
@@ -332,8 +352,10 @@ function render(keepScroll){
 function soft(){const y=window.scrollY;drawMain();stats();window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)})}
 
 /* ---------- thao tác ---------- */
+let autoT=null;
 function choose(id,p){
-  if(isEx()){const x=X();if(x.done)return;if(x.sel[id]===p)delete x.sel[id];else x.sel[id]=p}
+  if(isEx()){const x=X();if(x.done)return;if(x.sel[id]===p)delete x.sel[id];else{x.sel[id]=p;
+    if(SET().auto&&st.view==="one"){const n=shown().length;if(pos<n-1){save();soft();clearTimeout(autoT);autoT=setTimeout(()=>{if(cardEl()&&!X().done)move(1)},380);return}}}}
   else{const s=P();if(s.sel[id]===p&&!state(qOf(id)).rev)delete s.sel[id];else{s.sel[id]=p;delete s.hid[id]}}
   save();soft();
 }
@@ -369,6 +391,60 @@ function submit(){
   const x=X();if(!x||x.done)return;const left=x.ids.filter(id=>x.sel[id]===undefined).length;
   const go=()=>{if(x.done)return;finish(x);filt="all";pos=0;save();render();window.scrollTo(0,0)};
   if(left)ask(`Còn ${left} câu chưa làm. Nộp bài luôn nha?`,go,"Nộp bài");else go();
+}
+/* ---------- cài đặt & hướng dẫn ---------- */
+const SET=()=>{st.set=st.set||{};const s=st.set;if(s.theme===undefined)s.theme="auto";if(s.size===undefined)s.size="m";if(s.swipe===undefined)s.swipe=true;if(s.auto===undefined)s.auto=false;if(s.keys===undefined)s.keys=true;return s};
+const SIZES={s:["15px","14px"],m:["16px","15px"],l:["18px","17px"],xl:["20px","19px"]};
+function applySet(){const s=SET(),r=document.documentElement;r.style.colorScheme=s.theme==="auto"?"":s.theme;
+  const z=SIZES[s.size]||SIZES.m;r.style.setProperty("--fq",z[0]);r.style.setProperty("--fo",z[1])}
+function panel(title,body,cls){
+  const d=document.createElement("div");d.className="dlg";
+  d.innerHTML=`<div class="box wide ${cls||""}" role="dialog" aria-modal="true" aria-label="${title}"><div class="pan-h"><h3>${title}</h3><button class="x" aria-label="Đóng">✕</button></div><div class="pan-b">${body}</div></div>`;
+  const close=()=>{d.remove();document.removeEventListener("keydown",kd,true)};
+  const kd=e=>{if(e.key==="Tab")return;e.stopPropagation();if(e.key==="Escape")close()};
+  d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".x"))close()});
+  document.addEventListener("keydown",kd,true);document.body.appendChild(d);d.querySelector(".x").focus();return d;
+}
+const seg2=(k,opts)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-sk="${k}" data-sv="${v}" aria-pressed="${SET()[k]===v}">${l}</button>`).join("")}</div>`;
+const swt=(k,on)=>`<input type="checkbox" class="sw" data-sk="${k}" ${on?"checked":""}>`;
+function openSettings(){
+  const s=SET();
+  const d=panel("Cài đặt",`
+<div class="srow sg"><div><b>Giao diện</b><small>Màu sáng, tối hoặc theo máy</small></div>${seg2("theme",[["auto","Theo máy"],["light","Sáng"],["dark","Tối"]])}</div>
+<div class="srow sg"><div><b>Cỡ chữ câu hỏi</b><small>Áp dụng cho câu hỏi, đáp án và giải thích</small></div>${seg2("size",[["s","Nhỏ"],["m","Vừa"],["l","Lớn"],["xl","Rất lớn"]])}</div>
+<div class="srow"><div><b>Hiện đáp án ngay khi chọn</b><small>Khi luyện theo chương. Thi thử luôn ẩn đến lúc nộp</small></div>${swt("instant",!!st.instant)}</div>
+<div class="srow"><div><b>Tự sang câu sau khi chọn</b><small>Khi thi thử ở chế độ Từng câu</small></div>${swt("auto",s.auto)}</div>
+<div class="srow"><div><b>Vuốt để chuyển câu</b><small>Trên điện thoại, vuốt trái/phải ở chế độ Từng câu</small></div>${swt("swipe",s.swipe)}</div>
+<div class="srow"><div><b>Phím tắt</b><small>1–4 / A–D chọn, ← → chuyển câu, Enter xem đáp án, F đánh dấu</small></div>${swt("keys",s.keys)}</div>
+<div class="srow"><div><b>Xóa tiến độ luyện tập</b><small>Xóa mọi lựa chọn và đánh dấu của bộ "${B().name}"</small></div><button class="btn" data-sk="wipe">Xóa</button></div>
+<div class="srow"><div><b>Xóa lịch sử thi thử</b><small>Xóa các đề đã nộp của bộ "${B().name}"</small></div><button class="btn" data-sk="wipeh">Xóa</button></div>`);
+  d.addEventListener("click",e=>{const b=e.target.closest("button[data-sk]");if(!b)return;const k=b.dataset.sk;
+    if(k==="wipe"){ask(`Xóa toàn bộ lựa chọn và đánh dấu luyện tập của bộ "${B().name}"?`,()=>{st.p[st.bank]={sel:{},rev:{},fl:{},hid:{}};save();render(true)},"Xóa");return}
+    if(k==="wipeh"){ask(`Xóa lịch sử thi thử của bộ "${B().name}"?`,()=>{st.hist=(st.hist||[]).filter(e=>e.b!==st.bank);save();render(true)},"Xóa");return}
+    SET()[k]=b.dataset.sv;save();applySet();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  d.addEventListener("change",e=>{const c=e.target.closest(".sw");if(!c)return;const k=c.dataset.sk;
+    if(k==="instant")st.instant=c.checked;else SET()[k]=c.checked;save();if(k==="instant")render(true)});
+}
+function openHelp(){
+  panel("Hướng dẫn sử dụng",`
+<h4>Chọn nội dung</h4><ul>
+<li><b>Theo đề trường</b>: ngân hàng câu theo đúng tỉ lệ đề thi. <b>Vận dụng</b>: câu mức cao.</li>
+<li>Bấm tên chương ở hàng thứ hai để luyện riêng chương đó.</li></ul>
+<h4>Luyện tập</h4><ul>
+<li><b>Từng câu</b>: hiện một câu mỗi lần. <b>Cả danh sách</b>: cuộn xem cả chương.</li>
+<li>Bấm vào đáp án để chọn. Bấm <b>Xem đáp án</b> để hiện đáp án và giải thích, <b>Ẩn đáp án</b> nếu lỡ bấm.</li>
+<li><b>☆ Đánh dấu</b> câu khó, rồi lọc lại bằng nút <b>★ Đánh dấu</b>. Lọc <b>Chưa làm</b> / <b>Câu sai</b> để ôn chỗ còn yếu.</li>
+<li>Ô <b>Danh sách câu</b> (trên điện thoại là nút ☰ ở dưới) cho biết câu nào đúng, sai, đã chọn; bấm số để nhảy tới.</li></ul>
+<h4>Thi thử 90 câu</h4><ul>
+<li>Đề bốc ngẫu nhiên đúng tỉ lệ đề trường. Trước khi làm có thể chọn <b>đảo lẫn câu giữa các chương</b> và <b>thời gian</b>.</li>
+<li>Đáp án chỉ hiện sau khi <b>Nộp bài</b> hoặc hết giờ. Đồng hồ chuyển đỏ khi còn dưới 5 phút.</li>
+<li>Sau khi nộp: xem điểm từng chương, lọc <b>Câu sai</b> để xem lại. Bấm <b>Đề mới</b> để làm đề khác.</li>
+<li><b>Lịch sử làm đề</b> ở màn hình bắt đầu: điểm, thời gian làm, bấm <b>Xem lại</b> để mở bài cũ.</li></ul>
+<h4>Thao tác nhanh</h4><ul>
+<li>Điện thoại (chế độ Từng câu): vuốt sang phải để sang câu sau, sang trái để về câu trước.</li>
+<li>Bàn phím: <kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>A</kbd>–<kbd>D</kbd> chọn, <kbd>←</kbd> <kbd>→</kbd> chuyển câu, <kbd>Enter</kbd> xem đáp án, <kbd>F</kbd> đánh dấu.</li></ul>
+<h4>Lưu bài</h4><p>Bài làm, lịch sử và cài đặt được lưu ngay trên trình duyệt đang dùng; đổi máy hoặc trình duyệt khác sẽ bắt đầu lại từ đầu.</p>
+<p style="margin-top:10px">Nút <b>⚙</b> ở góc trên để đổi giao diện sáng/tối, cỡ chữ, bật tắt vuốt và phím tắt.</p>`,"help");
 }
 // hộp xác nhận ngay trong trang (trình duyệt nhúng có thể chặn window.confirm)
 function ask(msg,yes,ok="Đồng ý"){
@@ -413,6 +489,7 @@ document.addEventListener("click",e=>{
     case"newex":delete st.ex[st.bank];save();filt="all";pos=0;render();window.scrollTo(0,0);break;
     case"clrhist":ask("Xóa toàn bộ lịch sử làm đề của bộ câu hỏi này?",()=>{st.hist=(st.hist||[]).filter(e=>e.b!==st.bank);save();render(true)},"Xóa");break;
     case"submit":case"submit2":submit();break;
+    case"gear":openSettings();break;case"help":openHelp();break;
     case"openside":$("side").classList.add("show");$("sbg").classList.add("show");break;
   }
 });
@@ -420,7 +497,7 @@ $("sbg").addEventListener("click",closeSide);
 document.addEventListener("change",e=>{if(e.target.id==="inst"){st.instant=e.target.checked;save();soft()}if(e.target.id==="mixch"){st.mix=e.target.checked;save()}if(e.target.id==="minsel"){st.min=+e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.id==="q"){qtext=e.target.value;pos=0;drawMain();stats()}});
 document.addEventListener("keydown",e=>{
-  if(e.target.matches("input")||e.ctrlKey||e.metaKey||e.altKey||st.view!=="one")return;
+  if(e.target.matches("input")||e.ctrlKey||e.metaKey||e.altKey||st.view!=="one"||!SET().keys)return;
   const sh=shown();if(!sh.length)return;const q=sh[pos]&&sh[pos].q;if(!q)return;
   const k=e.key.toUpperCase();let i="1234".indexOf(k);if(i<0)i="ABCD".indexOf(k);
   if(i>=0&&i<q.o.length){e.preventDefault();choose(q.id,i)}
@@ -434,7 +511,7 @@ let sw=null,swAnim=false,swClick=0;
 const SW_NEXT=1; // ngón tay vuốt sang phải = câu sau, sang trái = câu trước
 const cardEl=()=>st.view==="one"?$("main").querySelector(".card.one"):null;
 $("main").addEventListener("pointerdown",e=>{
-  if(e.pointerType==="mouse"||swAnim)return;const c=cardEl();if(!c||!c.contains(e.target))return;
+  if(e.pointerType==="mouse"||swAnim||!SET().swipe)return;const c=cardEl();if(!c||!c.contains(e.target))return;
   sw={x:e.clientX,y:e.clientY,dx:0,lock:null,id:e.pointerId,c,t:performance.now()};
 });
 $("main").addEventListener("pointermove",e=>{
@@ -468,6 +545,7 @@ $("main").addEventListener("pointerup",swEnd);
 $("main").addEventListener("pointercancel",swEnd);
 if(location.hash==="#thi-thu"||location.hash==="#ngau-nhien")cur="exam";
 if(!isEx()&&!B().by[cur])cur=ORDER[0];
+applySet();
 render();
 })();
 </script>
