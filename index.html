@@ -45,7 +45,10 @@ button{cursor:pointer}
 .sw{position:relative;width:48px;height:28px;flex:none;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:999px;cursor:pointer;transition:background .2s;margin:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw:checked{background:var(--c)}.sw:checked::after{transform:translateX(20px)}
-.help h4{margin:16px 0 6px;font-size:15px;color:var(--c)}.help p,.help li{font-size:14.5px;line-height:1.55}.help ul{margin:4px 0;padding-left:20px}.help p{margin:4px 0}
+.sy{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px 10px;word-break:break-all}
+.sy-msg{font-size:13.5px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:120;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.help h4{margin:16px 0 6px;font-size:15px;color:var(--c)}.help p,.help li{font-size:14.5px;line-height:1.55;font-weight:400}.help ul{margin:4px 0;padding-left:20px}.help p{margin:4px 0}
 .help kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:600 12px/1.6 inherit;background:var(--soft)}
 @media(max-width:480px){.srow.sg{flex-wrap:wrap}.pan-b{padding:4px 16px 16px}}
 .pill{display:inline-flex;background:rgba(255,255,255,.1);border-radius:12px;padding:3px;gap:3px}
@@ -403,7 +406,7 @@ function panel(title,body,cls){
   const close=()=>{d.remove();document.removeEventListener("keydown",kd,true)};
   const kd=e=>{if(e.key==="Tab")return;e.stopPropagation();if(e.key==="Escape")close()};
   d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".x"))close()});
-  document.addEventListener("keydown",kd,true);document.body.appendChild(d);d.querySelector(".x").focus();return d;
+  d._close=close;document.addEventListener("keydown",kd,true);document.body.appendChild(d);d.querySelector(".x").focus();return d;
 }
 const seg2=(k,opts)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-sk="${k}" data-sv="${v}" aria-pressed="${SET()[k]===v}">${l}</button>`).join("")}</div>`;
 const swt=(k,on)=>`<input type="checkbox" class="sw" data-sk="${k}" ${on?"checked":""}>`;
@@ -416,14 +419,75 @@ function openSettings(){
 <div class="srow"><div><b>Tự sang câu sau khi chọn</b><small>Khi thi thử ở chế độ Từng câu</small></div>${swt("auto",s.auto)}</div>
 <div class="srow"><div><b>Vuốt để chuyển câu</b><small>Trên điện thoại, vuốt trái/phải ở chế độ Từng câu</small></div>${swt("swipe",s.swipe)}</div>
 <div class="srow"><div><b>Phím tắt</b><small>1–4 / A–D chọn, ← → chuyển câu, Enter xem đáp án, F đánh dấu</small></div>${swt("keys",s.keys)}</div>
+<div class="srow"><div><b>Chuyển tiến độ sang máy khác</b><small>Mang bài làm, đánh dấu, lịch sử thi và cài đặt sang điện thoại/máy tính khác</small></div><button class="btn hot" data-sk="sync">Mở</button></div>
 <div class="srow"><div><b>Xóa tiến độ luyện tập</b><small>Xóa mọi lựa chọn và đánh dấu của bộ "${B().name}"</small></div><button class="btn" data-sk="wipe">Xóa</button></div>
 <div class="srow"><div><b>Xóa lịch sử thi thử</b><small>Xóa các đề đã nộp của bộ "${B().name}"</small></div><button class="btn" data-sk="wipeh">Xóa</button></div>`);
   d.addEventListener("click",e=>{const b=e.target.closest("button[data-sk]");if(!b)return;const k=b.dataset.sk;
+    if(k==="sync"){openSync();return}
     if(k==="wipe"){ask(`Xóa toàn bộ lựa chọn và đánh dấu luyện tập của bộ "${B().name}"?`,()=>{st.p[st.bank]={sel:{},rev:{},fl:{},hid:{}};save();render(true)},"Xóa");return}
     if(k==="wipeh"){ask(`Xóa lịch sử thi thử của bộ "${B().name}"?`,()=>{st.hist=(st.hist||[]).filter(e=>e.b!==st.bank);save();render(true)},"Xóa");return}
     SET()[k]=b.dataset.sv;save();applySet();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   d.addEventListener("change",e=>{const c=e.target.closest(".sw");if(!c)return;const k=c.dataset.sk;
     if(k==="instant")st.instant=c.checked;else SET()[k]=c.checked;save();if(k==="instant")render(true)});
+}
+/* ---------- chuyển tiến độ ---------- */
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function packState(){
+  const raw=new TextEncoder().encode(JSON.stringify({v:1,at:Date.now(),st}));
+  if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());return "HSZ1."+b64e(z)}catch(e){}}
+  return "HSJ1."+b64e(raw);
+}
+async function unpackState(code){
+  code=(code||"").replace(/\s+/g,"");const m=code.match(/^(HSZ1|HSJ1)\.(.+)$/);if(!m)throw new Error("fmt");
+  let bytes=b64d(m[2]);
+  if(m[1]==="HSZ1"){if(!window.DecompressionStream)throw new Error("old");bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+  const o=JSON.parse(new TextDecoder().decode(bytes));if(!o||!o.st||typeof o.st!=="object")throw new Error("data");return o;
+}
+function mergeState(src,mode){
+  if(mode==="replace"){st=src;st.cur=st.cur||"enzym";return}
+  for(const b in src.p||{}){const a=src.p[b],t=st.p[b]||(st.p[b]={sel:{},rev:{},fl:{},hid:{}});for(const k of["sel","rev","fl","hid"])t[k]=Object.assign(t[k]||{},a[k]||{})}
+  const seen=new Set((st.hist||[]).map(e=>e.b+e.t));st.hist=(st.hist||[]).concat((src.hist||[]).filter(e=>!seen.has(e.b+e.t))).sort((x,y)=>y.t-x.t).slice(0,60);
+  for(const b in src.ex||{}){const e=src.ex[b];if(e&&!st.ex[b])st.ex[b]=e}
+  if(src.set)st.set=Object.assign({},src.set,st.set||{});
+}
+function openSync(){
+  const embed=window.self!==window.top;
+  const cnt=()=>{let n=0;for(const b in st.p||{})n+=Object.keys(st.p[b].sel||{}).length;return n};
+  const d=panel("Chuyển tiến độ sang máy khác",`
+<div class="help">
+<h4>Bước 1 · Ở máy cũ: lấy mã</h4>
+<p>Đang có <b>${cnt()}</b> câu đã làm và <b>${(st.hist||[]).length}</b> đề thi trong lịch sử.</p>
+<div class="srow" style="border:0;padding:6px 0;flex-wrap:wrap;justify-content:flex-start"><button class="btn hot" id="sy-make">Tạo mã tiến độ</button>${embed?"":`<button class="btn" id="sy-file">Lưu ra file</button>`}</div>
+<textarea id="sy-out" class="sy" readonly placeholder="Mã sẽ hiện ở đây"></textarea>
+<div class="srow" style="border:0;padding:6px 0;justify-content:flex-start"><button class="btn" id="sy-copy" disabled>Sao chép mã</button><span id="sy-msg1" class="sy-msg"></span></div>
+<p>Gửi mã cho chính mình qua Zalo, Messenger, email hoặc ghi chú để mở được ở máy mới.</p>
+<h4>Bước 2 · Ở máy mới: nhập mã</h4>
+<p>Mở trang này trên máy mới, bấm <b>⚙ → Chuyển tiến độ sang máy khác</b>, dán mã vào ô dưới${embed?"":" hoặc chọn file đã lưu"}.</p>
+<textarea id="sy-in" class="sy" placeholder="Dán mã tiến độ vào đây (bắt đầu bằng HSZ1. hoặc HSJ1.)"></textarea>
+<div class="srow" style="border:0;padding:6px 0;flex-wrap:wrap;justify-content:flex-start;gap:8px">
+<label class="tog" style="font-size:14px"><input type="radio" name="sy-mode" value="merge" checked> Gộp với tiến độ đang có</label>
+<label class="tog" style="font-size:14px"><input type="radio" name="sy-mode" value="replace"> Thay thế hoàn toàn</label></div>
+<div class="srow" style="border:0;padding:6px 0;flex-wrap:wrap;justify-content:flex-start;gap:8px"><button class="btn hot" id="sy-load">Nhập tiến độ</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Chọn file…<input type="file" id="sy-fin" accept=".txt,text/plain" hidden></label><span id="sy-msg2" class="sy-msg"></span></div>
+<h4>Lưu ý</h4><ul>
+<li><b>Gộp</b>: giữ bài ở máy mới và thêm bài từ máy cũ (câu nào cả hai đều làm thì lấy theo máy cũ; cài đặt giữ theo máy mới). <b>Thay thế</b>: máy mới trở thành y hệt máy cũ.</li>
+<li>Bản trên GitHub và bản trên Claude lưu riêng, cũng chuyển qua lại được bằng cách này.</li>
+<li>Mã chỉ là bản chụp lúc tạo: làm thêm ở máy cũ thì tạo mã mới.</li></ul>
+</div>`);
+  const $d=id=>d.querySelector("#"+id);let code="";
+  const msg=(id,t,ok)=>{const m=$d(id);m.textContent=t;m.style.color=ok?"var(--ok)":"var(--bad)"};
+  $d("sy-make").onclick=async()=>{code=await packState();$d("sy-out").value=code;$d("sy-copy").disabled=false;msg("sy-msg1",`Đã tạo mã (${Math.ceil(code.length/1024)} KB chữ)`,1)};
+  $d("sy-copy").onclick=async()=>{try{await navigator.clipboard.writeText(code);msg("sy-msg1","Đã sao chép ✓",1)}catch(e){const t=$d("sy-out");t.focus();t.select();try{document.execCommand("copy");msg("sy-msg1","Đã sao chép ✓",1)}catch(_){msg("sy-msg1","Chưa sao chép được, hãy bôi đen mã rồi sao chép tay",0)}}};
+  if($d("sy-file"))$d("sy-file").onclick=async()=>{code=code||await packState();$d("sy-out").value=code;$d("sy-copy").disabled=false;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));const t=new Date(),z=n=>String(n).padStart(2,"0");a.download=`tien-do-hoa-sinh-${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}.txt`;document.body.appendChild(a);a.click();a.remove();msg("sy-msg1","Đã lưu file ✓",1)};
+  $d("sy-fin").onchange=async e=>{const f=e.target.files[0];if(f){$d("sy-in").value=(await f.text()).trim();msg("sy-msg2","Đã đọc file, bấm Nhập tiến độ",1)}};
+  $d("sy-load").onclick=async()=>{
+    let o;try{o=await unpackState($d("sy-in").value)}catch(e){msg("sy-msg2",e.message==="old"?"Trình duyệt này cũ quá, hãy cập nhật rồi thử lại":"Mã không đúng hoặc bị thiếu, hãy sao chép lại đủ cả mã",0);return}
+    const mode=d.querySelector('[name="sy-mode"]:checked').value;
+    ask(mode==="replace"?"Thay toàn bộ tiến độ trên máy này bằng tiến độ trong mã?":"Gộp tiến độ trong mã vào máy này?",()=>{
+      mergeState(o.st,mode);st.view=st.view||"one";st.p=st.p||{};st.ex=st.ex||{};if(!BANKS[st.bank])st.bank=Object.keys(BANKS)[0];cur=st.cur&&(st.cur==="exam"||B().by[st.cur])?st.cur:ORDER[0];
+      save();applySet();document.querySelectorAll(".dlg").forEach(x=>x._close&&x._close());render();
+      const t=document.createElement("div");t.className="toast";t.textContent="Đã chuyển tiến độ xong ✓";document.body.appendChild(t);setTimeout(()=>t.remove(),2600)},mode==="replace"?"Thay thế":"Gộp");
+  };
 }
 function openHelp(){
   panel("Hướng dẫn sử dụng",`
@@ -443,7 +507,7 @@ function openHelp(){
 <h4>Thao tác nhanh</h4><ul>
 <li>Điện thoại (chế độ Từng câu): vuốt sang phải để sang câu sau, sang trái để về câu trước.</li>
 <li>Bàn phím: <kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>A</kbd>–<kbd>D</kbd> chọn, <kbd>←</kbd> <kbd>→</kbd> chuyển câu, <kbd>Enter</kbd> xem đáp án, <kbd>F</kbd> đánh dấu.</li></ul>
-<h4>Lưu bài</h4><p>Bài làm, lịch sử và cài đặt được lưu ngay trên trình duyệt đang dùng; đổi máy hoặc trình duyệt khác sẽ bắt đầu lại từ đầu.</p>
+<h4>Lưu bài & đổi máy</h4><p>Bài làm, lịch sử và cài đặt được lưu ngay trên trình duyệt đang dùng. Muốn học tiếp ở máy khác: <b>⚙ → Chuyển tiến độ sang máy khác</b>, tạo mã ở máy cũ rồi dán vào máy mới.</p>
 <p style="margin-top:10px">Nút <b>⚙</b> ở góc trên để đổi giao diện sáng/tối, cỡ chữ, bật tắt vuốt và phím tắt.</p>`,"help");
 }
 // hộp xác nhận ngay trong trang (trình duyệt nhúng có thể chặn window.confirm)
