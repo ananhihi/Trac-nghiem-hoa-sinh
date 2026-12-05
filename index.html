@@ -80,7 +80,7 @@ button{cursor:pointer}
 .prog{height:5px;display:flex;background:color-mix(in srgb,var(--c) 14%,transparent)}
 .prog i{height:100%;transition:width .3s}
 .prog .p1{background:var(--ok)}.prog .p2{background:var(--bad)}
-.stat{font-size:13px;color:var(--mute);white-space:nowrap}
+.stat{font-size:13px;color:var(--mute);white-space:nowrap}.bar h2 small.stat{margin-top:2px;font-weight:500}
 .stat b{color:var(--ink);font-variant-numeric:tabular-nums}.stat .g{color:var(--ok)}.stat .r{color:var(--bad)}
 .timer{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:.5px;padding:6px 14px;border-radius:12px;background:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px color-mix(in srgb,var(--c) 45%,transparent)}
 .timer::before{content:"⏱";font-size:18px}
@@ -270,16 +270,16 @@ function drawBar(){
   let h="";
   if(ex){
     if(!x){h=`<h2>Thi thử 90 câu<small>${B().name} · đúng tỉ lệ đề</small></h2>`}
-    else{h=`<h2>Đề thi thử ${x.ids.length} câu<small>${B().name}${x.done?" · đã nộp":""}</small></h2>`+
+    else{h=`<h2>Đề thi thử ${x.ids.length} câu<small>${B().name}${x.done?" · đã nộp":""}</small><small class="stat" id="stat"></small></h2>`+
       (x.done?"":`<span class="timer" id="timer"></span>`)+
       viewSeg()+filtSeg(x.done)+
-      (x.done?`<button class="btn hot" id="newex">Đề mới</button>`:`<button class="btn hot" id="submit">Nộp bài</button>`)+`<span class="stat" id="stat"></span>`}
+      (x.done?`<button class="btn hot" id="newex">Đề mới</button>`:`<button class="btn hot" id="submit">Nộp bài</button>`)}
   }else{
     const ch=B().by[cur];
-    h=`<h2>${ch.name}<small>${ch.qs.length} câu · ${B().name}</small></h2>`+viewSeg()+filtSeg(true)+
+    h=`<h2>${ch.name}<small>${ch.qs.length} câu · ${B().name}</small><small class="stat" id="stat"></small></h2>`+viewSeg()+filtSeg(true)+
     `<input class="search" id="q" type="search" placeholder="Tìm trong chương…" value="${qtext.replace(/"/g,"&quot;")}">`+
     `<label class="tog"><input type="checkbox" id="inst" ${st.instant?"checked":""}>Hiện đáp án ngay khi chọn</label>`+
-    `<button class="btn" id="reset">Làm lại chương</button><span class="stat" id="stat"></span>`;
+    `<button class="btn" id="reset">Làm lại chương</button>`;
   }
   $("bin").innerHTML=h;
 }
