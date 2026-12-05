@@ -1,8 +1,20 @@
 # Trắc nghiệm Hóa sinh
 
-Bộ đề trắc nghiệm Hóa sinh tương tác: 280 câu mức vận dụng và vận dụng cao, có giải thích, chia 7 chương (Enzym, Hormon, Krebs – HHTB, Protein – Hb – STH protein, Acid nucleic, Glucid, Lipid) và chế độ **đề ngẫu nhiên 90 câu** từ cả 7 chương.
+Trang trắc nghiệm Hóa sinh tương tác, có đáp án và giải thích cho từng câu. Gồm 2 bộ:
+
+- **Theo đề trường – 676 câu**: soạn theo cấu trúc đề thi (Enzym 120 · Hormon 75 · HHTB–Krebs 75 · Glucid 98 · Lipid 113 · Acid nucleic 60 · Protein–Hb 135), đúng tỉ lệ 16 : 10 : 10 : 13 : 15 : 8 : 18 của đề 90 câu.
+- **Vận dụng – 280 câu**: câu mức vận dụng và vận dụng cao.
 
 ## Cách dùng
-Mở `index.html` bằng trình duyệt. Cột trái là câu hỏi, bấm chọn đáp án; cột phải là ô đáp án bị làm mờ, bấm vào để xem đáp án và giải thích, bấm lại để che.
+Mở `index.html` bằng trình duyệt (hoặc trang GitHub Pages).
+
+- Chọn bộ câu hỏi ở góc trên, chọn chương ở hàng nút màu.
+- **Từng câu** hoặc **Cả danh sách**; bảng số câu bên phải (trên điện thoại: nút "Danh sách câu") để nhảy nhanh, xanh là đúng, đỏ là sai.
+- Bật "Hiện đáp án ngay khi chọn" để xem giải thích ngay, hoặc tắt đi rồi bấm "Xem đáp án" khi cần.
+- Lọc: Chưa làm, Câu sai, ★ Đánh dấu; ô tìm kiếm trong chương.
+- **Thi thử 90 câu**: bốc ngẫu nhiên đúng tỉ lệ đề, đếm ngược 45 phút, nộp bài xong mới hiện đáp án và điểm từng chương.
+- Phím tắt (chế độ từng câu): 1–4 hoặc A–D chọn đáp án, ← → chuyển câu, Enter xem đáp án, F đánh dấu.
+
+Dữ liệu câu hỏi nằm trong `data/de-truong.js` và `data/van-dung.js`.
 
 Quy ước năng lượng: NADH = 2,5 ATP; FADH₂ = 1,5 ATP; glucose = 30/32 ATP; acid béo C2n = 14n − 6 ATP.
