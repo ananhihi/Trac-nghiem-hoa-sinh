@@ -61,8 +61,11 @@ button{cursor:pointer}
 .prog .p1{background:var(--ok)}.prog .p2{background:var(--bad)}
 .stat{font-size:13px;color:var(--mute);white-space:nowrap}
 .stat b{color:var(--ink);font-variant-numeric:tabular-nums}.stat .g{color:var(--ok)}.stat .r{color:var(--bad)}
-.timer{font-weight:800;font-variant-numeric:tabular-nums;font-size:16px;padding:4px 10px;border-radius:8px;background:var(--soft)}
-.timer.low{background:var(--bad2);color:var(--bad)}
+.timer{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:.5px;padding:6px 14px;border-radius:12px;background:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.timer::before{content:"⏱";font-size:18px}
+.timer.low{background:#e5484d;color:#fff;box-shadow:0 0 0 3px rgba(229,72,77,.35),0 4px 16px rgba(229,72,77,.5);animation:tpulse 1s ease-in-out infinite}
+@keyframes tpulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.timer.low{animation:none}}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;max-width:1180px;margin:0 auto;padding:16px max(3vw,14px) 90px}
 .side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px}
 .side h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
@@ -274,14 +277,14 @@ function intro(){
 <ul>${ORDER.map(c=>`<li>${SHORT[c]}: ${BLUE[c]} câu</li>`).join("")}</ul>
 <label class="mix"><input type="checkbox" id="mixch"${st.mix!==false?" checked":""}> Đảo lẫn thứ tự câu giữa các chương</label>
 <label class="mix">Thời gian: <select id="minsel">${TIMES.map(t=>`<option value="${t}"${t===exMin()?" selected":""}>${t?t+" phút":"Không giới hạn"}</option>`).join("")}</select></label>
-<p>Đáp án chỉ hiện sau khi em bấm <b>Nộp bài</b>.</p>
+<p>Đáp án chỉ hiện sau khi bấm <b>Nộp bài</b>.</p>
 <button class="btn hot" id="startex" style="min-height:46px;padding:0 22px;font-size:16px">Bắt đầu làm bài</button></div>`;
 }
 function result(){
   const x=X(),qs=list();let ok=0;const per={};
   qs.forEach(q=>{per[q.ch]=per[q.ch]||[0,0];per[q.ch][1]++;if(x.sel[q.id]===q.a){ok++;per[q.ch][0]++}});
   const sc=(ok/qs.length*10).toFixed(1).replace(".",",");
-  return `<div class="result"><h3>Em đúng ${ok}/${qs.length} câu · ${sc} điểm</h3>
+  return `<div class="result"><h3>Đúng ${ok}/${qs.length} câu · ${sc} điểm</h3>
 <div>Bấm "Câu sai" ở thanh trên để xem lại những câu chưa đúng.</div>
 <table><tr><th>Chương</th><th>Đúng</th></tr>${ORDER.filter(c=>per[c]).map(c=>`<tr><td>${SHORT[c]}</td><td>${per[c][0]}/${per[c][1]}</td></tr>`).join("")}</table></div>`;
 }
@@ -328,7 +331,7 @@ function toMain(){ // đưa đầu câu hỏi ra ngay dưới thanh công cụ, 
 function move(d){const n=shown().length;if(!n)return;pos=Math.max(0,Math.min(n-1,pos+d));drawMain();toMain()}
 function submit(){
   const x=X();if(!x||x.done)return;const left=x.ids.filter(id=>x.sel[id]===undefined).length;
-  if(left&&!confirmBox(`Em còn ${left} câu chưa làm. Nộp bài luôn nha?`))return;
+  if(left&&!confirmBox(`Còn ${left} câu chưa làm. Nộp bài luôn nha?`))return;
   x.done=true;x.end=Date.now();filt="all";pos=0;save();render();window.scrollTo(0,0);
 }
 function confirmBox(msg){return window.confirm(msg)}
