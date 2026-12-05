@@ -289,18 +289,20 @@ function drawMain(){
   drawSide(sh);
 }
 function drawSide(sh){
+  const sd=$("side"),sTop=sd.scrollTop;
   const cn=st.view==="one"&&sh[pos]?sh[pos].n:-1;
   $("side").innerHTML=`<h3><span>Danh sách câu</span><span class="stat">${sh.length} câu</span></h3><div class="grid">${sh.map(({q,n},i)=>{const s=state(q);let c="";
     if(s.sel!==undefined)c=s.rev?(s.sel===q.a?"ok":"no"):"an";if(s.fl)c+=" fl";if(n===cn)c+=" cur";
     return `<button class="${c}" data-go="${i}" data-n="${n}" aria-label="Câu ${n}">${n}</button>`}).join("")}</div>
 <div class="legend"><span><i style="background:var(--ok)"></i>Đúng</span><span><i style="background:var(--bad)"></i>Sai</span><span><i style="background:color-mix(in srgb,var(--c) 22%,var(--card))"></i>Đã chọn</span><span><i style="background:var(--star);border-radius:50%"></i>Đánh dấu</span></div>`;
+  sd.scrollTop=sTop;
   $("fab").innerHTML=`<button id="openside">☰ Danh sách câu</button>`+(isEx()&&X()&&!X().done?`<button class="hot" id="submit2">Nộp bài</button>`:"");
 }
 function render(keepScroll){
   const y=window.scrollY;drawTop();drawBar();drawMain();stats();tick();
   if(keepScroll)window.scrollTo(0,y);
 }
-function soft(){const y=window.scrollY;drawMain();stats();window.scrollTo(0,y)}
+function soft(){const y=window.scrollY;drawMain();stats();window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)})}
 
 /* ---------- thao tác ---------- */
 function choose(id,p){
