@@ -98,8 +98,10 @@ button{cursor:pointer}
 .exp .v.ok{color:var(--ok)}.exp .v.no{color:var(--bad)}
 .exp b.d{color:var(--ok)}.exp b.s{color:var(--bad)}
 .peek{margin-top:10px;border:1px dashed color-mix(in srgb,var(--c) 50%,var(--line));background:transparent;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--c);font-weight:600;width:100%;min-height:40px}
+.card.one{touch-action:pan-y;will-change:transform}
 .nav{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
 .nav .btn{min-height:46px;flex:1;font-size:15px}
+.hint .tc{display:none}@media (pointer:coarse){.hint .tc{display:inline}.hint .kb{display:none}}
 .hint{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
 .result{border-radius:14px;padding:16px;margin-bottom:16px;background:linear-gradient(90deg,color-mix(in srgb,#2ec4a6 18%,var(--card)),color-mix(in srgb,#ffb23f 18%,var(--card)));border:1px solid var(--line)}
 .result h3{margin:0 0 4px;font-size:22px}
@@ -176,7 +178,7 @@ let cur=st.cur||"enzym",filt="all",qtext="",pos=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const B=()=>BANKS[st.bank];
-const P=()=>st.p[st.bank]||(st.p[st.bank]={sel:{},rev:{},fl:{}});
+const P=()=>{const p=st.p[st.bank]||(st.p[st.bank]={sel:{},rev:{},fl:{}});p.hid=p.hid||{};return p};
 const X=()=>st.ex[st.bank];
 const isEx=()=>cur==="exam";
 const qOf=id=>{const[c,i]=id.split(":");return B().by[c]&&B().by[c].qs[+i]};
@@ -194,7 +196,7 @@ function list(){
 }
 function state(q){ // trả về {sel,rev,fl}
   if(isEx()){const x=X();return{sel:x.sel[q.id],rev:x.done,fl:!!x.fl[q.id]}}
-  const p=P();return{sel:p.sel[q.id],rev:!!p.rev[q.id]||(st.instant&&p.sel[q.id]!==undefined),fl:!!p.fl[q.id]}
+  const p=P();return{sel:p.sel[q.id],rev:!p.hid[q.id]&&(!!p.rev[q.id]||(st.instant&&p.sel[q.id]!==undefined)),fl:!!p.fl[q.id]}
 }
 const norm=s=>s.replace(/<[^>]+>/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").toLowerCase();
 function shown(){
@@ -253,7 +255,7 @@ function card(q,n){
     return `<button class="${c}" data-id="${q.id}" data-p="${p}"><span class="k">${L[p]}</span><span>${o}</span></button>`}).join("");
   let foot="";
   if(rev){const v=s.sel===undefined?`<span class="v">Đáp án ${L[q.a]}</span>`:s.sel===q.a?`<span class="v ok">✓ Chính xác – đáp án ${L[q.a]}</span>`:`<span class="v no">✗ Chưa đúng – đáp án ${L[q.a]}</span>`;
-    foot=`<div class="exp">${v}<div>${q.e}</div></div>`}
+    foot=`<div class="exp">${v}<div>${q.e}</div></div>`+(isEx()?"":`<button class="peek" data-hide="${q.id}">Ẩn đáp án</button>`)}
   else if(!isEx())foot=`<button class="peek" data-peek="${q.id}">Xem đáp án và giải thích</button>`;
   const chip=(isEx()?`<span class="chip">${SHORT[q.ch]}</span>`:"")+(q.tag?`<span class="chip">${q.tag}</span>`:"");
   return `<article class="card${rev?" rev":""}" id="c${n}" style="--qc:${color(q)}"><div class="meta"><span class="num">Câu ${n}</span>${chip}<button class="flag" data-fl="${q.id}" aria-pressed="${s.fl}">${s.fl?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div>
@@ -282,7 +284,7 @@ function drawMain(){
   if(!sh.length){m.innerHTML=head+`<p class="empty">Không có câu nào khớp bộ lọc.</p>`;drawSide(sh);return}
   if(st.view==="one"){
     pos=Math.max(0,Math.min(pos,sh.length-1));const {q,n}=sh[pos];
-    m.innerHTML=head+card(q,n)+`<div class="nav"><button class="btn" id="prev" ${pos?"":"disabled"}>← Câu trước</button><button class="btn hot" id="next" ${pos<sh.length-1?"":"disabled"}>Câu sau →</button></div><p class="hint">${pos+1}/${sh.length}${filt!=="all"||qtext?" (đang lọc)":""} · phím 1–4 chọn, ← → chuyển câu</p>`;
+    m.innerHTML=head+card(q,n).replace('class="card','class="card one')+`<div class="nav"><button class="btn" id="prev" ${pos?"":"disabled"}>← Câu trước</button><button class="btn hot" id="next" ${pos<sh.length-1?"":"disabled"}>Câu sau →</button></div><p class="hint">${pos+1}/${sh.length}${filt!=="all"||qtext?" (đang lọc)":""} <span class="kb"> · phím 1–4 chọn, ← → chuyển câu</span><span class="tc"> · vuốt phải: câu sau, vuốt trái: câu trước</span></p>`;
   }else m.innerHTML=head+sh.map(({q,n})=>card(q,n)).join("");
   drawSide(sh);
 }
@@ -303,11 +305,12 @@ function soft(){const y=window.scrollY;drawMain();stats();window.scrollTo(0,y)}
 /* ---------- thao tác ---------- */
 function choose(id,p){
   if(isEx()){const x=X();if(x.done)return;if(x.sel[id]===p)delete x.sel[id];else x.sel[id]=p}
-  else{const s=P();if(s.sel[id]===p&&!state(qOf(id)).rev)delete s.sel[id];else s.sel[id]=p}
+  else{const s=P();if(s.sel[id]===p&&!state(qOf(id)).rev)delete s.sel[id];else{s.sel[id]=p;delete s.hid[id]}}
   save();soft();
 }
 function flag(id){const o=isEx()?X().fl:P().fl;if(o[id])delete o[id];else o[id]=1;save();soft()}
-function peek(id){P().rev[id]=1;save();soft()}
+function peek(id){const p=P();p.rev[id]=1;delete p.hid[id];save();soft()}
+function hide(id){const p=P();delete p.rev[id];p.hid[id]=1;save();soft()}
 function toMain(){const y=$("main").getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y)})}
 function move(d){const n=shown().length;if(!n)return;pos=Math.max(0,Math.min(n-1,pos+d));drawMain();toMain()}
 function submit(){
@@ -326,6 +329,7 @@ function tick(){
 }
 function closeSide(){$("side").classList.remove("show");$("sbg").classList.remove("show")}
 document.addEventListener("click",e=>{
+  if(Date.now()-swClick<400){e.preventDefault();e.stopPropagation();return}
   const t=e.target.closest("button,input");if(!t)return;
   const d=t.dataset;
   if(d.b){st.bank=d.b;if(!isEx()&&!B().by[cur])cur=ORDER[0];filt="all";qtext="";pos=0;save();render();return}
@@ -335,10 +339,11 @@ document.addEventListener("click",e=>{
   if(d.id&&d.p!==undefined){choose(d.id,+d.p);return}
   if(d.fl){flag(d.fl);return}
   if(d.peek){peek(d.peek);return}
+  if(d.hide){hide(d.hide);return}
   if(d.go!==undefined){closeSide();if(st.view==="one"){pos=+d.go;drawMain();toMain()}else{const c=$("c"+d.n);c&&c.scrollIntoView({behavior:"smooth",block:"start"})}return}
   switch(t.id){
     case"prev":move(-1);break;case"next":move(1);break;
-    case"reset":if(confirmBox("Xóa hết lựa chọn của chương này để làm lại?")){const p=P();for(const q of list()){delete p.sel[q.id];delete p.rev[q.id]}save();pos=0;render()}break;
+    case"reset":if(confirmBox("Xóa hết lựa chọn của chương này để làm lại?")){const p=P();for(const q of list()){delete p.sel[q.id];delete p.rev[q.id];delete p.hid[q.id]}save();pos=0;render()}break;
     case"startex":case"newex":newExam();filt="all";render();window.scrollTo(0,0);break;
     case"submit":case"submit2":submit();break;
     case"openside":$("side").classList.add("show");$("sbg").classList.add("show");break;
@@ -355,8 +360,45 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="ArrowRight"){e.preventDefault();move(1)}
   else if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}
   else if(k==="F"){flag(q.id)}
-  else if(e.key==="Enter"&&!isEx()&&!e.target.closest("button")){peek(q.id)}
+  else if(e.key==="Enter"&&!isEx()&&!e.target.closest("button")){state(q).rev?hide(q.id):peek(q.id)}
 });
+/* ---------- vuốt (điện thoại) ---------- */
+let sw=null,swAnim=false,swClick=0;
+const SW_NEXT=1; // ngón tay vuốt sang phải = câu sau, sang trái = câu trước
+const cardEl=()=>st.view==="one"?$("main").querySelector(".card.one"):null;
+$("main").addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"||swAnim)return;const c=cardEl();if(!c||!c.contains(e.target))return;
+  sw={x:e.clientX,y:e.clientY,dx:0,lock:null,id:e.pointerId,c,t:performance.now()};
+});
+$("main").addEventListener("pointermove",e=>{
+  if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(sw.lock===null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+    sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?"x":"y";
+    if(sw.lock==="x"){try{sw.c.setPointerCapture(e.pointerId)}catch(_){}sw.c.style.transition="none";sw.t=performance.now();sw.x0=dx}}
+  if(sw.lock!=="x")return;
+  const n=shown().length,dir=dx>0?SW_NEXT:-SW_NEXT,edge=pos+dir<0||pos+dir>=n;
+  sw.dx=edge?dx*.25:dx;
+  sw.c.style.transform=`translateX(${sw.dx}px) rotate(${sw.dx/45}deg)`;
+  sw.c.style.opacity=String(1-Math.min(Math.abs(sw.dx)/700,.35));
+});
+function swEnd(e){
+  if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.lock!=="x")return;
+  swClick=Date.now();
+  const dt=Math.max(1,performance.now()-s.t),v=(s.dx-(s.x0||0))/dt,dir=s.dx>0?SW_NEXT:-SW_NEXT,n=shown().length;
+  const ok=(Math.abs(s.dx)>window.innerWidth*.22||(Math.abs(v)>.45&&Math.abs(s.dx)>40))&&pos+dir>=0&&pos+dir<n;
+  const c=s.c;c.style.transition="transform .22s ease-out,opacity .22s";
+  if(!ok){c.style.transform="";c.style.opacity="";return}
+  swAnim=true;const out=s.dx>0?1:-1,W=window.innerWidth;
+  c.style.transform=`translateX(${out*W}px) rotate(${out*10}deg)`;c.style.opacity="0";
+  setTimeout(()=>{
+    pos+=dir;drawMain();toMain();const nc=cardEl();
+    if(nc){nc.style.transition="none";nc.style.transform=`translateX(${-out*W*.5}px)`;nc.style.opacity="0";nc.getBoundingClientRect();
+      nc.style.transition="transform .26s cubic-bezier(.2,.8,.2,1),opacity .26s";nc.style.transform="";nc.style.opacity=""}
+    swAnim=false;
+  },200);
+}
+$("main").addEventListener("pointerup",swEnd);
+$("main").addEventListener("pointercancel",swEnd);
 if(location.hash==="#thi-thu"||location.hash==="#ngau-nhien")cur="exam";
 if(!isEx()&&!B().by[cur])cur=ORDER[0];
 render();
