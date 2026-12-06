@@ -82,7 +82,7 @@ button{cursor:pointer}
 .prog .p1{background:var(--ok)}.prog .p2{background:var(--bad)}
 .stat{font-size:13px;color:var(--mute);white-space:nowrap}.bar h2 small.stat{margin-top:2px;font-weight:500}
 .stat b{color:var(--ink);font-variant-numeric:tabular-nums}.stat .g{color:var(--ok)}.stat .r{color:var(--bad)}
-.timer{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:.5px;padding:6px 14px;border-radius:12px;background:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.timer{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;width:146px;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:.5px;padding:6px 14px;border-radius:12px;background:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px color-mix(in srgb,var(--c) 45%,transparent)}
 .timer::before{content:"⏱";font-size:18px}
 .timer.low{background:#e5484d;color:#fff;box-shadow:0 0 0 3px rgba(229,72,77,.35),0 4px 16px rgba(229,72,77,.5);animation:tpulse 1s ease-in-out infinite}
 @keyframes tpulse{50%{transform:scale(1.07)}}
